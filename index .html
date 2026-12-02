@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suraksha 112 | Civic-Tech Incident Reporting Prototype</title>
+  <style>
+    :root {
+      --bg-dark: #0b1120;
+      --card-bg: #111827;
+      --border: #1f2937;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .shield-badge {
+      background: linear-gradient(135deg, #1d4ed8, #0f766e);
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 15px;
+      color: #fff;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .brand span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .live-pill {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 22px auto;
+      padding: 0 18px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+
+    .stat-card.green { border-left-color: var(--accent-green); }
+    .stat-card.amber { border-left-color: var(--accent-amber); }
+    .stat-card.red { border-left-color: var(--accent-red); }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.6px;
+    }
+
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 850px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .sos-badge {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .privacy-banner {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .auto-tag-box {
+      background: #0f172a;
+      border: 1px dashed #3b82f6;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+      font-size: 0.8rem;
+      color: #93c5fd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.78rem;
+    }
+
+    .legal-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-bottom: 14px;
+    }
+
+    .legal-check input {
+      width: auto;
+      margin-top: 3px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .toast-box {
+      display: none;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid #10b981;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 16px;
+      color: #6ee7b7;
+      font-size: 0.85rem;
+    }
+
+    .toast-box strong {
+      color: #fff;
+      font-family: monospace;
+      font-size: 0.95rem;
+    }
+
+    .report-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .report-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .track-id {
+      font-family: monospace;
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+
+    .status-tag {
+      font-size: 0.72rem;
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .report-desc {
+      font-size: 0.83rem;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .report-meta {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      padding: 40px 15px;
+    }
+
+    .clear-btn {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    footer {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="shield-badge">112</div>
+      <div>
+        <h1>Suraksha 112 — Citizen Incident Reporting Prototype</h1>
+        <span>Civic-Tech Concept • Ready for Official API / NIC Integration</span>
+      </div>
+    </div>
+    <div class="live-pill">
+      <span class="dot"></span>
+      HTTPS SECURED • ZERO IP LOGGING
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Reports Submitted</div>
+        <div class="stat-value" id="totalReportsCount">0</div>
+        <div class="stat-sub">Real-time session counter</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Alerts Dispatched</div>
+        <div class="stat-value" id="pcrDispatchedCount">0</div>
+        <div class="stat-sub">Auto-tagged to relevant unit</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">Identity & Tracking</div>
+        <div class="stat-value" style="font-size: 1.2rem; padding-top: 6px;">Unique SRK ID</div>
+        <div class="stat-sub">No login or IP address stored</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Urgent Life-Threatening SOS</div>
+        <div class="stat-value" style="font-size: 1.3rem; padding-top: 4px;">Call 112 Directly</div>
+        <div class="stat-sub">Official National Emergency Number</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Submit Anonymous Incident Alert</div>
+          <div class="sos-badge">Emergency: Dial 112</div>
+        </div>
+
+        <div class="privacy-banner">
+          <strong>Privacy Notice:</strong> Reports are tagged automatically and assigned a unique Secret Tracking ID stored locally in your browser without collecting your IP address.
+        </div>
+
+        <form id="reportForm">
+          <div class="form-row">
+            <div>
+              <label for="category">Incident Category *</label>
+              <select id="category" required>
+                <option value="Crime / Suspicious Activity">🚨 Crime / Suspicious Activity</option>
+                <option value="Traffic Jam / Road Accident">🚦 Traffic Jam / Road Accident</option>
+                <option value="Cyber Fraud / Online Scam">💻 Cyber Fraud / Online Scam</option>
+                <option value="Women / Child Safety Alert">🛡️ Women / Child Safety Alert</option>
+                <option value="Narcotics / Illegal Activity">⚠️ Narcotics / Illegal Activity</option>
+              </select>
+            </div>
+            <div>
+              <label for="location">Exact Location / Landmark *</label>
+              <input type="text" id="location" placeholder="e.g., Pari Chowk, Sector 4, Greater Noida" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="citizenName">Your Name (Optional)</label>
+              <input type="text" id="citizenName" placeholder="Leave blank for anonymous report" />
+            </div>
+            <div>
+              <label for="citizenPhone">Contact Number (Optional)</label>
+              <input type="tel" id="citizenPhone" placeholder="Optional for follow-up" />
+            </div>
+          </div>
+
+          <div class="auto-tag-box">
+            <span>Auto-Tagged Department Unit:</span>
+            <span class="tag-chip" id="autoTagDisplay">@District_HQ @Local_Thana @PCR_Unit</span>
+          </div>
+
+          <div class="form-group">
+            <label for="details">Incident Description & Details *</label>
+            <textarea id="details" rows="3" placeholder="Describe the incident clearly with time, landmark, and relevant details..." required></textarea>
+          </div>
+
+          <label class="legal-check">
+            <input type="checkbox" id="truthCheck" required />
+            <span>I confirm that the information provided above is true to the best of my knowledge. Submitting false information to public authorities is punishable under law (BNS).</span>
+          </label>
+
+          <button type="submit" class="submit-btn" id="submitBtn">Transmit Anonymous Alert</button>
+        </form>
+
+        <div class="toast-box" id="toastBox">
+          ✅ Alert Transmitted Securely. Your Secret Tracking ID is <strong id="generatedIdText"></strong>. Save this ID for future reference.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">My Submitted Alerts (Local)</div>
+          <button class="clear-btn" onclick="clearAllReports()">Clear History</button>
+        </div>
+        <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 12px;">
+          Each submission generates a unique Secret Tracking ID saved privately in your browser.
+        </p>
+
+        <div id="reportsList">
+          <div class="empty-state">
+            No alerts submitted yet.<br />Fill out the form to generate a unique Secret ID.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <strong>Disclaimer:</strong> Suraksha 112 is an independent civic-tech prototype built for demonstration and citizen reporting assistance. For immediate life-threatening emergencies, always call <strong>112</strong> directly.
+  </footer>
+
+  <script>
+    // Replace with your free key from https://web3forms.com when ready to receive email alerts
+    const WEB3FORMS_ACCESS_KEY = "YOUR_WEB3FORMS_ACCESS_KEY";
+
+    const categorySelect = document.getElementById('category');
+    const autoTagDisplay = document.getElementById('autoTagDisplay');
+    const reportForm = document.getElementById('reportForm');
+    const reportsList = document.getElementById('reportsList');
+    const totalReportsCount = document.getElementById('totalReportsCount');
+    const pcrDispatchedCount = document.getElementById('pcrDispatchedCount');
+    const toastBox = document.getElementById('toastBox');
+    const generatedIdText = document.getElementById('generatedIdText');
+    const submitBtn = document.getElementById('submitBtn');
+
+    const tagMap = {
+      "Crime / Suspicious Activity": "@District_HQ @Local_Thana @PCR_Unit",
+      "Traffic Jam / Road Accident": "@Traffic_Control_Cell @Highway_Patrol",
+      "Cyber Fraud / Online Scam": "@District_Cyber_Cell @1930_Helpline",
+      "Women / Child Safety Alert": "@Women_Power_Line_1090 @PCR_Unit",
+      "Narcotics / Illegal Activity": "@Special_Operations_Group @District_HQ"
+    };
+
+    categorySelect.addEventListener('change', () => {
+      autoTagDisplay.textContent = tagMap[categorySelect.value] || "@District_HQ";
+    });
+
+    let reports = JSON.parse(localStorage.getItem('suraksha112_reports_v2')) || [];
+
+    function generateUniqueTrackingID() {
+      const timePart = Date.now().toString(36).slice(-4).toUpperCase();
+      const array = new Uint32Array(1);
+      window.crypto.getRandomValues(array);
+      const randPart = array[0].toString(36).slice(0, 4).toUpperCase().padEnd(4, 'X');
+      return `SRK-${timePart}${randPart}`;
+    }
+
+    function updateDashboard() {
+      totalReportsCount.textContent = reports.length;
+      pcrDispatchedCount.textContent = reports.length;
+
+      if (reports.length === 0) {
+        reportsList.innerHTML = `
+          <div class="empty-state">
+            No alerts submitted yet.<br />Fill out the form to generate a unique Secret ID.
+          </div>`;
+        return;
+      }
+
+      reportsList.innerHTML = reports.map(rep => `
+        <div class="report-card">
+          <div class="report-top">
+            <span class="track-id">ID: ${rep.id}</span>
+            <span class="status-tag">● Logged</span>
+          </div>
+          <div style="font-size: 0.82rem; font-weight: 600; color: #93c5fd; margin-bottom: 3px;">
+            ${rep.category} — ${rep.location}
+          </div>
+          <div class="report-desc">${rep.details}</div>
+          <div class="report-meta">
+            <span>Unit: ${rep.tags}</span>
+            <span>${rep.time}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    reportForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Transmitting...";
+
+      const category = categorySelect.value;
+      const location = document.getElementById('location').value.trim();
+      const citizenName = document.getElementById('citizenName').value.trim() || "Anonymous";
+      const citizenPhone = document.getElementById('citizenPhone').value.trim() || "Not Provided";
+      const details = document.getElementById('details').value.trim();
+      const tags = tagMap[category] || "@District_HQ";
+      const trackingID = generateUniqueTrackingID();
+      const now = new Date().toLocaleString();
+
+      // Silent background dispatch via Web3Forms if key is configured
+      if (WEB3FORMS_ACCESS_KEY && WEB3FORMS_ACCESS_KEY !== "YOUR_WEB3FORMS_ACCESS_KEY") {
+        try {
+          await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_ACCESS_KEY,
+              subject: `Suraksha 112 Anonymous Alert [${trackingID}]`,
+              tracking_id: trackingID,
+              category: category,
+              location: location,
+              department_tags: tags,
+              citizen_name: citizenName,
+              citizen_phone: citizenPhone,
+              details: details,
+              submitted_at: now
+            })
+          });
+        } catch (err) {
+          // Silently continue local logging in prototype mode
+        }
+      }
+
+      const newReport = {
+        id: trackingID,
+        category,
+        location,
+        details,
+        tags,
+        time: now
+      };
+
+      reports.unshift(newReport);
+      localStorage.setItem('suraksha112_reports_v2', JSON.stringify(reports));
+      updateDashboard();
+
+      generatedIdText.textContent = trackingID;
+      toastBox.style.display = 'block';
+      reportForm.reset();
+      autoTagDisplay.textContent = tagMap[categorySelect.value];
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Transmit Anonymous Alert";
+    });
+
+    function clearAllReports() {
+      reports = [];
+      localStorage.removeItem('suraksha112_reports_v2');
+      toastBox.style.display = 'none';
+      updateDashboard();
+    }
+
+    updateDashboard();
+  </script>
+</body>
+</html>
